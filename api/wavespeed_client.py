@@ -64,6 +64,23 @@ class WaveSpeedClient:
         self._request("GET", "/models", timeout=5)
         return True
 
+    def get_model_price(self, model_id=None):
+        """Return base_price for a model from GET /models, or None if not found."""
+        model_id = model_id or IMAGE_MODEL
+        data = self._request("GET", "/models", timeout=10)
+        if isinstance(data, list):
+            for m in data:
+                if not isinstance(m, dict):
+                    continue
+                if m.get("model_id") == model_id or m.get("id") == model_id or m.get("name") == model_id:
+                    price = m.get("base_price")
+                    if price is not None:
+                        try:
+                            return float(price)
+                        except (TypeError, ValueError):
+                            return None
+        return None
+
     def submit(self, payload, model=None):
         model = model or IMAGE_MODEL
         payload = {**payload, "model": model}
