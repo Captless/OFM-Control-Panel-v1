@@ -455,7 +455,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 bal = _get_balance()
             self._json({"balance": bal})
         elif path == "/api/balance":
-            self._json({"balance": _get_balance(), "per_photo": PHOTO_PRICE})
+            key = get_active_wavespeed_key()
+            per_photo = PHOTO_PRICE
+            if key:
+                try:
+                    price = WaveSpeedClient(key).get_model_price()
+                    if price is not None:
+                        per_photo = price
+                except Exception:
+                    pass
+            self._json({"balance": _get_balance(), "per_photo": per_photo})
 
         elif path == "/api/balance/total":
             raw = SETTINGS_PATH.read_text(encoding="utf-8") if SETTINGS_PATH.exists() else "{}"
